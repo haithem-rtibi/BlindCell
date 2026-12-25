@@ -11,7 +11,8 @@ All canonical URLs cited across BlindCell plans (`v1`–`v3`) and expert agent r
 >    - Google Chrome's **March 15, 2027** P-256 distrust applies specifically to **ECDSA P-256 *CA* keys in TLS certificate chains** (`https://blog.google/security/keeping-https-connections-safe-in-chrome/`), not universally to hardware-bound P-256 keys.
 >    - **`RFC 9935`** specifies X.509 ML-KEM OIDs (not hybrid KEM combiners); hybrid TLS 1.3 is `RFC 10024`.
 >    - **`X-Wing`** (`draft-connolly-cfrg-xwing-kem`) pairs `X25519` with `ML-KEM-768`, **not** `ML-KEM-1024`.
->    - Earlier unverified CVE aliases (`CVE-2026-41990`, `CVE-2026-5479`) appearing in historical Round 0/1 drafts were **excluded from `Plan v3`** in favor of verified advisory **`GHSA-78pv-qq8x-94px`**.
+>    - **Correction (Dec 25, 2026 audit):** **`GHSA-78pv-qq8x-94px` IS `CVE-2026-41990` (`ANT-2026-GSPVGEYA`)** — a stack buffer overflow in `gpg/libgcrypt` (`cipher/dilithium.c:189`) when an ML-DSA context string exceeds 255 bytes (`uint8_t pre[257]`), NOT a KEM-combiner binding bug. Official advisory: https://red.anthropic.com/2026/cvd/findings/ANT-2026-GSPVGEYA. (`CVE-2026-5479` remains excluded pending direct verification.)
+>    - **Version note (`hayro`):** `hayro-svg` and `hayro-write` published `0.9.0` (Nov 2, 2026), while `hayro-interpret` docs showed `0.8.0` (Oct 4, 2026); the exact `hayro` core crate version will be pinned in **Spike 1** via `cargo build --locked`.
 
 ## 1. Post-Quantum Cryptography, Standards & December 2026 Advisories
 
@@ -339,6 +340,7 @@ All canonical URLs cited across BlindCell plans (`v1`–`v3`) and expert agent r
 - https://openai.com/index/vulnerability-response-with-ai/  
   *Cited in:* `docs/agent-reviews/round-0-v1-to-v2/ai-adversary.md`
 - https://red.anthropic.com/2026/cvd/  
+  *Finding record for `GHSA-78pv-qq8x-94px` / `CVE-2026-41990`:* https://red.anthropic.com/2026/cvd/findings/ANT-2026-GSPVGEYA  
   *Cited in:* `docs/agent-reviews/round-1-2-v2-to-v3/full-roundtable-debate.md`, `docs/agent-reviews/round-1-2-v2-to-v3/round-1/ai-adversary.md`, `docs/agent-reviews/round-1-2-v2-to-v3/round-2/ai-adversary.md` (+1 more)
 - https://www.anthropic.com/news/joint-statement-cryptography  
   *Cited in:* `docs/agent-reviews/round-0-v1-to-v2/ai-adversary.md`, `docs/agent-reviews/round-0-v1-to-v2/crypto-redteam.md`, `docs/agent-reviews/round-1-2-v2-to-v3/full-roundtable-debate.md` (+2 more)

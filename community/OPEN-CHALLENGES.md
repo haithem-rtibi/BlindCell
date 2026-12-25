@@ -25,7 +25,7 @@ We want BlindCell broken **on paper and in spikes**, not after real users trust 
 
 ## Track D — Parser, PDF, Markdown, Table & Zip-Bomb Fuzzing
 - Build a shared hostile fixture corpus (`PDF` Shadow Attacks, malformed fonts, transparency/blend omissions, non-recursive `Fifield` zip bombs, `XXE`, `CSV` formula payloads, `RaTeX` CPU bombs, `pulldown-cmark` pathological nesting).
-- Hunt for memory-exhaustion, infinite-loop, or silent-drop bugs in **`hayro 0.9.0`** (`unsafe=OFF`) and **`wasmi v2.0.4`** (no JIT, lazy compilation off).
+- Hunt for memory-exhaustion, infinite-loop, or silent-drop bugs in **`hayro (0.8.x/0.9.x, pinned in Spike 1)`** (`unsafe=OFF`) and **`wasmi v2.0.4`** (no JIT, lazy compilation off).
 - Verify whether `krilla` PDF/A-2 export preserves zero hidden layers, metadata, or active content.
 
 ## Track E — Arabic/BiDi UX, Accessibility & Mobile Feasibility

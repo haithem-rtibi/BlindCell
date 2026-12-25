@@ -1,0 +1,94 @@
+schema_version: 1
+last_updated: "2026-12-25"
+repo_name: BlindCell
+working_codename: Khazen
+phase: "phase-0-pre-code-research-sandbox"
+production_ready: false
+license: MIT
+future_license_note: "MIT applies to all current content; any future license change for net-new code or contributor-consented relicenses requires an accepted RFC."
+
+policy:
+  welcomes_humans: true
+  welcomes_ai_agents: true
+  corporate_steered_development: false
+  corporate_sponsorship_and_donated_engineering: true
+  ai_signed_off_by_allowed: false
+  tcb_transitive_crate_ceiling: 35
+  core_pr_max_logic_loc: 400
+  author_reviewer_vendor_diversity: true
+
+banned_or_deferred:
+  - id: libcrux
+    status: banned
+    reason: "2025-2026 verification/semantic-gap bugs (GHSA-2cgv-28vr-rv6j, April 2026 hax PoCs)"
+  - id: hqc-256
+    status: deferred
+    reason: "No final FIPS 207 draft as of Dec 2026; ePrint 2026/1462 masked sampling key recovery"
+  - id: otp-mode
+    status: deferred
+    reason: "Targeted for v1.1 expert air-gap mode (Wegman-Carter GF(2^256) + Burn-Before-Emit)"
+  - id: ssd-decoy-vault
+    status: removed
+    reason: "SSD FTL wear-leveling, TRIM, and snapshot diffing break plausible deniability"
+  - id: anti-ocr-vlm
+    status: rejected
+    reason: "Defeated by modern VLMs and LightShed (USENIX Security '25, 99.98% removal)"
+  - id: rp2350
+    status: rejected
+    reason: "Broken via EM fault injection / antifuse readout (WOOT '25)"
+  - id: tauri-webview-fortress
+    status: rejected
+    reason: "2026 CVEs, unzeroizable JS GC strings, and DOM/A11y exposure to AI agents"
+  - id: iced-wgpu-comet-accesskit-default
+    status: banned_default
+    reason: "GPU VRAM leaks (LeftoverLocals/GPUHammer) and Accessibility Tree exposure; opt-in --features a11y only"
+  - id: gnu-strip
+    status: banned
+    reason: "July 2026 GNU strip Trusting Trust attack (arXiv:2607.24888v1); use -C debuginfo=0"
+
+corrected_citations:
+  - id: GHSA-78pv-qq8x-94px
+    cve_alias: CVE-2026-41990
+    anthropic_id: ANT-2026-GSPVGEYA
+    status: verified
+    note: "Same advisory in gpg/libgcrypt (cipher/dilithium.c:189): ML-DSA context string > 255 B stack buffer overflow into pre[257]. Not a KEM-combiner binding bug."
+    url: "https://red.anthropic.com/2026/cvd/findings/ANT-2026-GSPVGEYA"
+  - id: hayro-version-pin
+    status: pending-spike-1
+    note: "hayro-svg/hayro-write hit 0.9.0 (Nov 2, 2026) while hayro-interpret docs showed 0.8.0 (Oct 4, 2026); pin exact crate graph in Spike 1 via cargo build --locked."
+
+excluded_unverified_aliases:
+  - CVE-2026-5479
+  - dark-skippy-alias-note
+
+hypotheses:
+  - id: spike-1-build-and-tcb
+    target: "Clean --locked build; blindcell-tcb <= 35 crates; 0 accesskit/wgpu/comet symbols; 19-28 MB desktop"
+    measured: null
+    status: unverified
+    verify_cmd: "TBD in labs/spike-1 (cargo tree + nm + cargo build --release --locked)"
+  - id: spike-2-threec-cell
+    target: "1 KiB note QR = 4.59 KiB (Mode A) / 6.24 KiB (Mode B); fail-PRF timing uniform; Argon2id 450-650 ms"
+    measured: null
+    status: unverified
+    verify_cmd: "TBD in labs/spike-2"
+  - id: spike-3-oram-z5
+    target: "NVMe < 3 ms (pass < 5 ms); 0 loss on 500 SIGKILLs; uniform raw I/O trace; ~1.08 TiB/yr at 1s AC tick"
+    measured: null
+    status: unverified
+    verify_cmd: "TBD in labs/spike-3"
+  - id: spike-4-arabic-bidi-and-hayro
+    target: "Correct Arabic/Persian/Latin BiDi + tables; idle CPU < 1%; peak RAM 95-135 MB (4K); PDF p1 80-220 ms"
+    measured: null
+    status: unverified
+    verify_cmd: "TBD in labs/spike-4"
+  - id: gate-g3-mrustc-ddc
+    target: "Diverse double-compiling reproducibility on blindcell-tcb"
+    measured: null
+    status: unverified
+    verify_cmd: "TBD post-v0.1"
+  - id: gate-g6-silicon-ct
+    target: "No exploitable timing/branch/DVFS deltas on real silicon (Zen 5 / M-series / ARM)"
+    measured: null
+    status: unverified
+    verify_cmd: "TBD post-Spike 2 (ctverify + silicon harness)"

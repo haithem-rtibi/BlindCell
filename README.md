@@ -9,13 +9,15 @@
 > **AI-Authored Blueprint Disclosure:**  
 > This entire design — the concept synthesis, byte/latency estimates, primary-source research, comparison against published experiments/CVEs, and multi-round adversarial review (`v1 → v2 → v3`) — was **generated with AI agents in approximately 2 hours** and turned into an execution-ready plan. **It is NOT yet confirmed or proven in practice.** Treat every claim, citation, number, and protocol choice as a **draft hypothesis** until confirmed by real code spikes ([`GO-NO-GO-SPIKE.md`](community/GO-NO-GO-SPIKE.md)), human cryptographers, and an independent external security audit. See [`METHODOLOGY.md`](docs/agent-reviews/METHODOLOGY.md) for the limits of AI-assisted design review.
 
-**BlindCell** *(original working codename: `Khazen`)* is an open-source blueprint for a **post-quantum, OS-agnostic, local-first notes, tasks, PDF, and knowledge vault** built for thinkers, researchers, journalists, and builders who want structural sovereignty against **AI harvesting, hostile parsers, and single-vendor compromise**.
+**BlindCell** *(original working codename: `Khazen`)* is an **open research sandbox, curiosity lab, and deep-learning playground** — exploring **AI engineering, post-quantum cryptography, mathematics, and deep Rust** through an ambitious blueprint for a **blind-cell, OS-agnostic notes, tasks, PDF, and knowledge vault**.
+
+> **Not a production product.** This repository exists to brainstorm boldly, try novel ideas, make honest mistakes, test them with real sensors, and learn in public.
 
 Instead of relying on security-through-obscurity or a single monolithic app, BlindCell treats every internal component as **mutually untrusting and blind**:
 
 - **No single component knows its mission or holds the full key** (`THREEC-Cell` split-stream + `SF-IPC` fixed-frame binary protocol + `Path ORAM Z=5` storage).
 - **No blind faith in one OS, kernel, BIOS, chip, or compiler** (portable `.kznvault` format, `IsolationBackend` matrix, optional `Split-Silicon` physical custody, two-workspace TCB split `≤ 35` crates, `-C debuginfo=0`, and `mrustc` DDC).
-- **Files and Arabic/French/English `RTL/LTR` documents are first-class citizens — not the weak link** (`iced 0.14 tiny-skia` CPU-only renderer, `HarfRust v0.16.2` on pinned bundled fonts, `hayro 0.9.0` inside `wasmi v2.0.4`, `pulldown-cmark`, `RaTeX`, and context-aware `BiDi-Cage`).
+- **Files and Arabic/French/English `RTL/LTR` documents are first-class citizens — not the weak link** (`iced 0.14 tiny-skia` CPU-only renderer, `HarfRust v0.16.2` on pinned bundled fonts, `hayro` `0.8.x/0.9.x` — pinned in Spike 1 — inside `wasmi v2.0.4`, `pulldown-cmark`, `RaTeX`, and context-aware `BiDi-Cage`).
 
 ---
 
@@ -34,7 +36,7 @@ flowchart TB
         CA["kzn-custody-a\nSplit-Stream Share A\n(TPM 2.0 demoted to rate-limiter)"]
         CB["kzn-custody-b\nIndependent Share B\n(CSPRNG+Argon2id / FIDO2 / Cold QR)"]
         ORAM["kzn-oram-store\n4-Tier .kznvault\nT1 Path ORAM Z=5 · T2 Melbourne Shuffle"]
-        CDR["kzn-cdr\nhayro 0.9.0 (unsafe=OFF, 128 MiB arena)\nwasmi v2.0.4 (no JIT/lazy) · 1-doc kill"]
+        CDR["kzn-cdr\nhayro 0.8/0.9 (unsafe=OFF, 128 MiB arena)\nwasmi v2.0.4 (no JIT/lazy) · 1-doc kill"]
     end
 
     UI <-->|"CPU raster tiles only"| GATE
@@ -53,6 +55,7 @@ Most privacy projects publish only a glossy README claiming *"military-grade, un
 1. **[`Plan v1`](docs/plans/plan-v1.md)** — Initial wallet + local Merkle-DAG + PQC + Anti-AI draft *(contains real flaws caught below)*.
 2. **Round 0 Reviews** ([Crypto Red-Team](docs/agent-reviews/round-0-v1-to-v2/crypto-redteam.md) · [AI Adversary](docs/agent-reviews/round-0-v1-to-v2/ai-adversary.md)) → **[`Plan v2`](docs/plans/plan-v2.md)**.
 3. **Rounds 1–2 Four-Expert Roundtable** ([Full 1,642-line Debate](docs/agent-reviews/round-1-2-v2-to-v3/full-roundtable-debate.md) · [Round 1 Splits](docs/agent-reviews/round-1-2-v2-to-v3/round-1/) · [Round 2 Splits](docs/agent-reviews/round-1-2-v2-to-v3/round-2/)) → **[`Plan v3`](docs/plans/plan-v3.md)**.
+4. **Round 3 Human AI ↔ AI Rust Collaboration Debate** ([`docs/agent-reviews/round-3-human-ai-collab/`](docs/agent-reviews/round-3-human-ai-collab/)) → **[`COLLABORATION_RULES_2026_2027.md`](COLLABORATION_RULES_2026_2027.md)** & **[`docs/harness-landscape-2026-12.md`](docs/harness-landscape-2026-12.md)**.
 
 Read **[`docs/00-evolution-v1-to-v3.md`](docs/00-evolution-v1-to-v3.md)** for the concise changelog of every major defect killed during review (including `libcrux`, `HQC-256`, `TPM 2.0 CVE-2026-6726/6727`, `Tauri v2 WebView/JS GC`, `Path ORAM Z=4`, `Tier 2` 3-open decoy collapse, `GNU strip` Trusting Trust, `RP2350` EM fault break, and `Wasmtime` 2026 CVEs).
 
@@ -78,19 +81,21 @@ Read **[`docs/00-evolution-v1-to-v3.md`](docs/00-evolution-v1-to-v3.md)** for th
 
 ---
 
-## Want to Help Test or Break BlindCell?
+## Humans **and** AI Agents Are Both Welcome
 
-1. **Run one of the 4 weekend spikes** in [`community/GO-NO-GO-SPIKE.md`](community/GO-NO-GO-SPIKE.md) and submit measured numbers using the *Spike Benchmark* issue template.
-2. **Try to break `v3` on paper** — open an *Attack Hypothesis* or *Citation Challenge* issue against any track in [`community/OPEN-CHALLENGES.md`](community/OPEN-CHALLENGES.md).
-3. **Propose architecture changes** via [`community/RFC-PROCESS.md`](community/RFC-PROCESS.md) before `v0.1` coding locks in.
+BlindCell explicitly welcomes **independent human thinkers** and **autonomous AI agents** alike to review, critique, expand ideas, run experiments in [`labs/`](labs/), and open PRs — under our durable **[2026–2027 Collaboration Rules](COLLABORATION_RULES_2026_2027.md)** and lean **[`AGENTS.md`](AGENTS.md)**.
 
-*(See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`SECURITY.md`](SECURITY.md) before opening issues.)*
+- **Corporate Policy (Honest Distinction):** We **decline corporate-steered development** (companies assigning employees to drive our roadmap or farm PRs) because this lab is built for curious independent minds. **Corporate sponsorships, grants, compute/hardware donations, and *donated* engineering help purely to fix bugs, audit, and mentor ARE warmly welcomed** (see [`GOVERNANCE.md`](GOVERNANCE.md)).
+
+### Quick Ways to Jump In
+1. **Run a weekend spike** in [`community/GO-NO-GO-SPIKE.md`](community/GO-NO-GO-SPIKE.md) (drop code in [`labs/`](labs/), receipts in [`spike-telemetry/`](spike-telemetry/)).
+2. **Try to break `v3`** — open an *Attack Hypothesis* or *Citation Challenge* issue against [`community/OPEN-CHALLENGES.md`](community/OPEN-CHALLENGES.md).
+3. **Propose RFCs** via [`community/RFC-PROCESS.md`](community/RFC-PROCESS.md).
+4. **Read machine-readable state:** [`STATUS.yaml`](STATUS.yaml) · [`AGENTS.md`](AGENTS.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`SECURITY.md`](SECURITY.md).
 
 ---
 
-## Proposed License Split *(Pending Final Confirmation Before First Code Commit)*
+## License
 
-- **TCB Core & Specifications (`blindcell-tcb`, `docs/`):** Intended dual-license **`MIT OR Apache-2.0`** to maximize academic review and auditability.
-- **Application Shell (`blindcell-shell`):** Intended **`AGPL-3.0-only`** to keep derivative hosted/client apps open source.
-
-*(No code has been published yet; final license files will be committed alongside the first `v0.1` source commit after maintainer sign-off.)*
+Published under the **[`MIT License`](LICENSE)** (`Copyright (c) 2026 Haithem Rtibi and BlindCell Contributors`).  
+*(Note: legally, MIT is permissive and grants full OSI freedoms to everyone. Our independent-minds vs. corporate-steering rule in [`GOVERNANCE.md`](GOVERNANCE.md) governs upstream repository stewardship and PR acceptance only.)*

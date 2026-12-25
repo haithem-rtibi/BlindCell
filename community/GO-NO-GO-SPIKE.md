@@ -16,7 +16,7 @@ Any developer or researcher can pick up **one spike independently**, run it in a
 - **Experiment:**
   1. Create a minimal two-workspace Cargo skeleton (`tcb/` and `shell/`) pulling:
      - `tcb/`: `aws-lc-rs`, `mlkem-native` / `mldsa-native` bindings (or check current crate availability), `argon2`, `hkdf`, `sha3`, `hmac`, `zeroize`.
-     - `shell/`: `iced 0.14` (`--no-default-features` + `tiny-skia`), `cosmic-text` / `HarfRust`, `hayro 0.9.0` (`unsafe=OFF` check), `wasmi v2.0.4` (no JIT, lazy compilation OFF), `pulldown-cmark`.
+     - `shell/`: `iced 0.14` (`--no-default-features` + `tiny-skia`), `cosmic-text` / `HarfRust`, `hayro (0.8.x/0.9.x — verify exact latest crate)` (`unsafe=OFF` check), `wasmi v2.0.4` (no JIT, lazy compilation OFF), `pulldown-cmark`.
   2. Compile with `cargo build --release --locked` and `RUSTFLAGS="-C debuginfo=0"` on Linux, macOS, and Windows (note exact Rust toolchain version).
   3. Inspect outputs with `cargo tree`, `nm`, `cargo deny check`, and binary file size.
 - **Pass Criteria:**
@@ -62,14 +62,14 @@ Any developer or researcher can pick up **one spike independently**, run it in a
 
 ---
 
-## Spike 4 — Arabic `RTL/LTR` BiDi, Tables & Sandboxed `hayro 0.9.0` PDF CDR
+## Spike 4 — Arabic `RTL/LTR` BiDi, Tables & Sandboxed `hayro (0.8.x/0.9.x — verify exact latest crate)` PDF CDR
 
 **Validates:** Document usability, CPU-only rendering performance, and hostile-file isolation.
 
 - **Experiment:**
   1. Build a minimal `iced 0.14` (`tiny-skia` CPU-only) window with bundled `Noto Sans Arabic` + monospace Latin fonts via `HarfRust`.
   2. Render and edit a stress-test document mixing: Tunisian/Modern Standard Arabic, Persian `ZWNJ`, English inline code, URLs, GFM tables, math (`RaTeX`), `Trojan Source` (`CVE-2021-42574`) bidi overrides, `Variation Selectors` (`U+FE00–FE0F`, `U+E0100–E01EF`), `U+E0000–E007F` tags, and `EchoLeak` Markdown images.
-  3. Run `hayro 0.9.0` (`unsafe=OFF`) inside a pre-allocated **`128 MiB` arena** *before* entering `SECCOMP_SET_MODE_STRICT`, lazily rendering a 100-page PDF + hostile test PDFs (embedded JS, custom fonts, transparency/blend Shadow Attacks, oversized images).
+  3. Run `hayro (0.8.x/0.9.x — verify exact latest crate)` (`unsafe=OFF`) inside a pre-allocated **`128 MiB` arena** *before* entering `SECCOMP_SET_MODE_STRICT`, lazily rendering a 100-page PDF + hostile test PDFs (embedded JS, custom fonts, transparency/blend Shadow Attacks, oversized images).
   4. Measure idle CPU, peak RAM at 4K resolution, first-page PDF latency, and verify `0` outbound network calls + clipboard `TTL = 15 s` sanitization.
 - **Pass Criteria:**
   - Correct Arabic cursive joining, mixed `RTL/LTR` line wrapping, caret movement, and text selection.
