@@ -5,6 +5,10 @@
 > BlindCell currently contains **architecture specifications, primary-source research, and adversarial red-team transcripts only**. There is **no runnable binary yet**. **Do NOT store real secrets based on this repository.**  
 > See [`STATUS.md`](STATUS.md) for the strict split between **source-backed claims** and **unverified design hypotheses**.
 
+> [!IMPORTANT]
+> **AI-Authored Blueprint Disclosure:**  
+> This entire design — the concept synthesis, byte/latency estimates, primary-source research, comparison against published experiments/CVEs, and multi-round adversarial review (`v1 → v2 → v3`) — was **generated with AI agents in approximately 2 hours** and turned into an execution-ready plan. **It is NOT yet confirmed or proven in practice.** Treat every claim, citation, number, and protocol choice as a **draft hypothesis** until confirmed by real code spikes ([`GO-NO-GO-SPIKE.md`](community/GO-NO-GO-SPIKE.md)), human cryptographers, and an independent external security audit. See [`METHODOLOGY.md`](docs/agent-reviews/METHODOLOGY.md) for the limits of AI-assisted design review.
+
 **BlindCell** *(original working codename: `Khazen`)* is an open-source blueprint for a **post-quantum, OS-agnostic, local-first notes, tasks, PDF, and knowledge vault** built for thinkers, researchers, journalists, and builders who want structural sovereignty against **AI harvesting, hostile parsers, and single-vendor compromise**.
 
 Instead of relying on security-through-obscurity or a single monolithic app, BlindCell treats every internal component as **mutually untrusting and blind**:
