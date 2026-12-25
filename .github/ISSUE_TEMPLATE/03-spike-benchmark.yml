@@ -1,0 +1,36 @@
+name: Go/No-Go Spike Benchmark
+description: Submit real measurements or compatibility findings from one of the 4 weekend spikes.
+title: "[spike] "
+labels: ["spike", "benchmarks"]
+body:
+  - type: dropdown
+    id: spike
+    attributes:
+      label: Spike Number
+      options:
+        - "Spike 1 — Dependency Graph, TCB Ceiling & Binary Hygiene"
+        - "Spike 2 — THREEC-Cell, SP 800-227 Combiner & Failure-PRF"
+        - "Spike 3 — Path ORAM Z=5, A/B Stash & Flash Wear"
+        - "Spike 4 — Arabic RTL/LTR, Tables & Sandboxed hayro 0.9.0 CDR"
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "OS, kernel, CPU, RAM, disk type (NVMe/SATA/USB), Rust toolchain, exact crate versions"
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Measured Results (Raw Output / Tables)
+      description: "Include pass/fail status against community/GO-NO-GO-SPIKE.md criteria."
+    validations:
+      required: true
+  - type: textarea
+    id: repo_link
+    attributes:
+      label: Reproducible Code / Branch Link & Notes
+    validations:
+      required: false

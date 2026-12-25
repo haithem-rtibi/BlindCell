@@ -1,0 +1,40 @@
+name: Design RFC
+description: Propose an architecture, crate, protocol, or UX change to BlindCell v3.
+title: "[RFC] "
+labels: ["rfc", "architecture"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary (2-4 sentences)
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Affected Workspace
+      options:
+        - "blindcell-tcb (strict <= 35 crate cap)"
+        - "blindcell-shell (UI / CDR / plugins)"
+        - "Cross-boundary SF-IPC / Vault format"
+        - "Documentation / Governance / CI Gates"
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Detailed Design & Threat-Model Impact
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Honest Downsides, Alternatives Considered & Primary Sources
+    validations:
+      required: true
+  - type: textarea
+    id: spike
+    attributes:
+      label: How Should This Be Verified?
+    validations:
+      required: false

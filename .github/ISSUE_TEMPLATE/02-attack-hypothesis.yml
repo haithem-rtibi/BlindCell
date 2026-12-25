@@ -1,0 +1,43 @@
+name: Attack Hypothesis (Break v3)
+description: Report a cryptographic, OS/hardware, AI/traffic-ML, parser, PDF, or BiDi attack against the v3 blueprint.
+title: "[attack] "
+labels: ["security-review", "red-team"]
+body:
+  - type: dropdown
+    id: track
+    attributes:
+      label: Open Challenge Track
+      options:
+        - "Track A — Cryptanalysis & Protocol"
+        - "Track B — Side-Channels, Kernel, BIOS & Hardware"
+        - "Track C — AI Adversary, Traffic ML & Supply Chain"
+        - "Track D — Parser, PDF, Markdown, Table & Zip Bombs"
+        - "Track E — Arabic/BiDi, Accessibility & Mobile"
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Target Component / Protocol
+      placeholder: "e.g., THREEC-Cell Mode A, Tier 2 Melbourne Shuffle, BiDi-Cage"
+    validations:
+      required: true
+  - type: textarea
+    id: preconditions
+    attributes:
+      label: Attacker Capabilities & Threat-Model Scope
+      description: "State explicitly whether this assumes Ring-0, physical access, 1 compromised cell, malicious PDF, etc."
+    validations:
+      required: true
+  - type: textarea
+    id: attack
+    attributes:
+      label: Attack Steps / Proof / Math
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Supporting Sources & Suggested Mitigation
+    validations:
+      required: false

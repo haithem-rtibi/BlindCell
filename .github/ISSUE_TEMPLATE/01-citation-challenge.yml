@@ -1,0 +1,32 @@
+name: Citation / Claim Challenge
+description: Challenge an inaccurate, outdated, broken, or over-generalized claim or source URL in BlindCell docs.
+title: "[citation] "
+labels: ["citation-audit", "documentation"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: File & Section
+      placeholder: "e.g., docs/plans/plan-v3.md §4 or REFERENCES.md"
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: Quoted Claim Being Challenged
+      placeholder: "Paste the exact sentence or table cell."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Counter-Evidence & Primary Source URL(s)
+      placeholder: "Link RFCs, NIST docs, official advisories, NVD/GHSA, or peer-reviewed papers."
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_fix
+    attributes:
+      label: Proposed Correction
+    validations:
+      required: false
