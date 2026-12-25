@@ -1,7 +1,7 @@
 # Verification & Readiness Status (`STATUS.md`)
 
 **Last Updated:** December 25, 2026  
-**Repository Phase:** **Phase 0 — Pre-Code Research Blueprint**
+**Repository Phase:** **Phase 0 — Pre-Code Research Sandbox** (MIT Licensed · Machine-readable twin: [`STATUS.yaml`](STATUS.yaml))
 
 > [!IMPORTANT]
 > **Read this before citing any BlindCell claim.**  
@@ -39,7 +39,7 @@ These statements are anchored to external documents verified as of **December 24
 
 | Hypothesis / Estimate | Target in `plan-v3.md` | Current Status | How We Will Prove / Disprove It |
 | :--- | :--- | :--- | :--- |
-| Full Rust dependency graph builds cleanly `--locked` | `aws-lc-rs` + `mlkem-native/mldsa-native` + `iced 0.14` + `HarfRust` + `hayro 0.9.0` + `wasmi v2.0.4` | **UNVERIFIED** | Spike 1 (Build across Linux, Windows, macOS) |
+| Full Rust dependency graph builds cleanly `--locked` | `aws-lc-rs` + `mlkem-native/mldsa-native` + `iced 0.14` + `HarfRust` + `hayro` (`0.8.x/0.9.x`, exact pin TBD) + `wasmi v2.0.4` | **UNVERIFIED** | Spike 1 (Build across Linux, Windows, macOS) |
 | `blindcell-tcb` transitive crate count `≤ 35` | Gate `G1` | **UNVERIFIED** | Spike 1 (`cargo tree -p ...`) |
 | Zero `accesskit` / `wgpu` / `comet` symbols in default binary | Gate `G5` | **UNVERIFIED** | Spike 1 (`nm` inspection) |
 | Stripped binary size (`-C debuginfo=0`) | `19–28 MB` desktop / `15–24 MB` mobile | **UNVERIFIED** | Spike 1 measurement |
@@ -50,7 +50,7 @@ These statements are anchored to external documents verified as of **December 24
 | `Path ORAM Z=5` NVMe read/write + `fdatasync` latency & flash wear | `< 3 ms` NVMe; `~1.08 TiB/yr` (`1 s` tick, 1 hr/day) | **UNVERIFIED** | Spike 3 benchmark across NVMe/SATA/USB |
 | Crash consistency across `SIGKILL` / power-cut | `0` data loss via A/B stash + 2-phase commit | **UNVERIFIED** | Spike 3 fault-injection harness |
 | Arabic/French/English `RTL/LTR` shaping, caret, selection & GFM tables | Smooth cursive joining + `LRI/PDI` isolates | **UNVERIFIED** | Spike 4 interactive visual test matrix |
-| `hayro 0.9.0` (`unsafe=OFF`) inside `SECCOMP_SET_MODE_STRICT` `128 MiB` arena | `80–220 ms` first PDF page; zero hangs | **UNVERIFIED** | Spike 4 on 100-page + hostile PDFs |
+| `hayro` (`0.8.x/0.9.x`, `unsafe=OFF`) inside `SECCOMP_SET_MODE_STRICT` `128 MiB` arena | `80–220 ms` first PDF page; zero hangs | **UNVERIFIED** | Spike 4 on 100-page + hostile PDFs |
 | `mrustc` DDC reproducibility over `blindcell-tcb` | Identical outputs across `rustc` & `mrustc` | **UNVERIFIED** | Gate `G3` prototype after `v0.1` |
 | Daily UX friction of `Split-Silicon`, `BiDi-Cage`, and `High-Silence` | Usable for thinkers/journalists | **UNVERIFIED** | Community dogfooding (`v0.1`–`v0.2`) |
 | Real-silicon constant-time behavior (Zen 5 / Apple M-series DVFS) | No exploitable timing/branch leaks | **UNVERIFIED** | Gate `G6` + external audit |
@@ -68,4 +68,4 @@ These statements are anchored to external documents verified as of **December 24
 - **`Tauri v2 WebView` & `egui/wgpu` & `comet` & `AccessKit` default** — **REJECTED** for Fortress/Cold/MVP rendering.
 - **`RP2350` Cold Hardware** — **REJECTED** (broken in `WOOT '25` EM fault injection).
 - **`SQLCipher 5 beta`, `FTS5`, `BLAKE3` blind indexes, `Loro 1.0`/`Iroh 1.0` (raw)** — **REMOVED/DEFERRED** (`Loro`/`Iroh` deferred to `v0.2` behind epoch rekeying + constant-rate chaff).
-- **Unverified CVE aliases** — During Round 2 citation auditing, earlier aliases (`CVE-2026-41990`, `CVE-2026-5479`, and `Dark Skippy` citations) were **excluded** from `v3` in favor of verified advisories (`GHSA-78pv-qq8x-94px`).
+- **Corrected Advisory Mapping (`GHSA-78pv-qq8x-94px` = `CVE-2026-41990` = `ANT-2026-GSPVGEYA`)** — An earlier draft mistakenly treated `CVE-2026-41990` as an unverified alias and mischaracterized it as a KEM-combiner bug. Verified against [Anthropic CVD `ANT-2026-GSPVGEYA`](https://red.anthropic.com/2026/cvd/findings/ANT-2026-GSPVGEYA): it is a **stack buffer overflow in `gpg/libgcrypt` (`cipher/dilithium.c:189`)** when copying an ML-DSA context string `> 255` bytes into `uint8_t pre[257]`. Meanwhile, `CVE-2026-5479` and unverified `Dark Skippy` references remain excluded pending direct primary-source confirmation.

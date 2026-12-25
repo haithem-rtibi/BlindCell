@@ -1,7 +1,7 @@
 # BlindCell — Final Architectural Implementation Plan (`v3`)
 ## "OS-Agnostic Blind-Cell Vault"
 
-*(Original working codename: `Khazen`; crate/protocol prefixes `khazen-`, `kzn-`, and `.kznvault` are retained verbatim from the `v3` specification.)*
+*(Original working codename: `Khazen`. Workspace names were unified to `blindcell-tcb` / `blindcell-shell` / `blindcell:content@0.1.0` on Dec 25, 2026; short crate/file prefixes `kzn-` and `.kznvault` remain as internal identifiers.)*
 
 > [!WARNING]
 > **PRE-CODE BLUEPRINT / UNVERIFIED.** No production implementation, benchmark suite, formal proof, or third-party audit exists yet. All performance figures, binary sizes, memory budgets, latencies, and write-amplification values in this document are **design targets and analytical estimates pending empirical validation**. See [`STATUS.md`](../../STATUS.md) for current project status, [`GO-NO-GO-SPIKE.md`](../../community/GO-NO-GO-SPIKE.md) for the falsification spike required before Week 1 production code, and [`full-roundtable-debate.md`](../agent-reviews/round-1-2-v2-to-v3/full-roundtable-debate.md) for the complete review record behind these decisions.
@@ -21,7 +21,7 @@
    - **Distributed key custody and attestation (`Split-Silicon` + `HedgeGuard-CRF`)**: splitting trust across two distinct platforms and CPUs in fortress mode so that compromising a single OS, `TPM`, or silicon vendor is insufficient to open secrets.
    - **Reproducible builds (`DDC` + `Two-Workspace TCB`)** so that a single compromised compiler (`rustc` or `GNU strip`, per the July 2026 attack) cannot poison the cryptographic core.
 3. **"Lightweight, stable, and extensible (`PDF`, `Markdown`, `Arabic RTL/LTR`, `Tables`, `Attachments`) without files or `XSS` becoming attack vectors":**  
-   A fully native **CPU-only `Rust` renderer (`iced 0.14` + `tiny-skia`)** — zero `WebView`, zero `DOM`, zero `JS GC`, zero `AccessKit` by default, and zero glyph/font storage in GPU `VRAM` — backed by the **`HarfRust`** Arabic shaping engine and pinned bundled fonts, plus a strict content-disarm-and-reconstruction pipeline (**`KZN-DIODE-CDR`**) that parses `PDF` via **`hayro 0.9.0`** inside a **`wasmi v2.0.4`** sandbox without `JIT` or inside an isolated `fork-and-kill` process.
+   A fully native **CPU-only `Rust` renderer (`iced 0.14` + `tiny-skia`)** — zero `WebView`, zero `DOM`, zero `JS GC`, zero `AccessKit` by default, and zero glyph/font storage in GPU `VRAM` — backed by the **`HarfRust`** Arabic shaping engine and pinned bundled fonts, plus a strict content-disarm-and-reconstruction pipeline (**`KZN-DIODE-CDR`**) that parses `PDF` via **`hayro (0.8.x/0.9.x, pinned in Spike 1)`** inside a **`wasmi v2.0.4`** sandbox without `JIT` or inside an isolated `fork-and-kill` process.
 
 ---
 
@@ -33,13 +33,13 @@
 | **`TPM 2.0` parameter encryption** | **`CVE-2026-6726/6727`** leak `EK` session salts (`TCG` describes the patch as only a partial mitigation!), alongside **`AMD-SB-7079`** (`RPMC`). | **Strip `TPM 2.0` of any sole secret-trust role**; demote it to a local accelerator or rate limiter only (`Slot 1+`). | [AMD-SB-7064](https://www.amd.com/en/resources/product-security/bulletin/amd-sb-7064.html) · [AMD-SB-7079](https://www.amd.com/en/resources/product-security/bulletin/amd-sb-7079.html) · [Lenovo PS500906](https://support.lenovo.com/us/en/product_security/ps500906) |
 | **`Path ORAM` with `Z=4` + `640 KiB` + `16 KiB` chunking for `PDF`** | `Z=4` lacks a closed-form proof (the proof holds for **`Z=5`**)! Correct sizing for `N=1,024` (`11` levels) is **`159.92 MiB`** and **`1,760 KiB` (`R+W`)**, while storing a `500 MB PDF` in `16 KiB` blocks amplifies reads to **`2.76 GiB` per single `PDF`**! | **4 distinct `.kznvault` tiers (`T0–T3`)**: `T1` uses mathematically proven **`Z=5`** (`R=179` stash = `2.80 MiB` at `2^-128`); `T2` stores `PDF`s in **`256 KiB`** chunks with `Melbourne Shuffle` rotation and key re-encryption. | [Path ORAM JACM](https://people.csail.mit.edu/devadas/pubs/PathORAMJACM.pdf) · [Path ORAM arXiv](https://arxiv.org/html/1202.5150v3) |
 | **`2×` random chaff in `Tier 2`** | `Dr. Crypto` and `AI Adversary` proved mathematically that the disguise collapses in **just 3 opens** (leaving `~0.82` decoy cover after 2 opens and `0.017` after 3 opens!). | For ultra-sensitive `PDF`s (`≤16 MiB`): option to pin inside **`T1 ORAM`**. For large files in `T2`: **`Melbourne Shuffle` permutation + `K_pool_epoch` rotation** on lock or every `R` opens, explicitly documenting the intra-session exposure limit. | [Ohrimenko / Melbourne Shuffle](https://arxiv.org/html/1202.5150v3) · [BULKOR S&P '24](https://people.iiis.tsinghua.edu.cn/~gaomy/pubs/bulkor.s&p24.pdf) |
-| **Claiming `X-Wing` = `ML-KEM-1024` and `RFC 9935` as combiner** | **`RFC 9935`** defines `X.509` identifiers (the `TLS 1.3` hybrid is `RFC 10024`), and **`X-Wing`** combines `ML-KEM-768`, not `1024`. An empty/unbounded `ctx` opens vulnerabilities such as **`GHSA-78pv-qq8x-94px`** (`ML-DSA` in `libgcrypt`). | Official combiner per **`NIST SP 800-227`** combining **`X25519 + ML-KEM-1024`** with length-prefixed binding over `(ek, ct, ss, suite)` and pinned **`ctx = b"KZN3-V1"`** (banning undocumented aliases!). | [NIST SP 800-227](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-227.pdf) · [FIPS 203](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf) · [FIPS 204](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.204.pdf) · [Anthropic CVD Dump Analysis](https://symbolic.software/blog/2026-12-23-anthropic-crypto-dump/) |
+| **Claiming `X-Wing` = `ML-KEM-1024` and `RFC 9935` as combiner** | **`RFC 9935`** defines `X.509` identifiers (the `TLS 1.3` hybrid is `RFC 10024`), and **`X-Wing`** combines `ML-KEM-768`, not `1024`. Separately, unchecked `ML-DSA` context strings `> 255 B` caused **`GHSA-78pv-qq8x-94px` / `CVE-2026-41990`** (`ANT-2026-GSPVGEYA`), a stack buffer overflow in `gpg/libgcrypt` (`cipher/dilithium.c:189`). | Official combiner per **`NIST SP 800-227`** combining **`X25519 + ML-KEM-1024`** with length-prefixed binding over `(ek, ct, ss, suite)` — AND separately cap/fix **`ML-DSA` `ctx = b"KZN3-V1"` (`<= 255 B`)** per `FIPS 204`! | [NIST SP 800-227](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-227.pdf) · [FIPS 203](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf) · [FIPS 204](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.204.pdf) · [ANT-2026-GSPVGEYA](https://red.anthropic.com/2026/cvd/findings/ANT-2026-GSPVGEYA) |
 | **`CMT-4` via separate tag + `ok_1/ok_2`** | Appending a tag alongside non-committing encryption is not `CMT-4` (it requires `CTX`/`HtE`/`EtM` with a collision-resistant hash!), and returning `ok_1/ok_2` creates a **partitioning oracle**! | Adopt **`THREEC-Cell`** built with **`CTX` `CMT-4` + `HMAC-SHA3-256`** + **failure blinding via `P_i' = PRF(rnd_i)`** (identical shape and timing on failure and success!). | [Bellare & Hoang (2022)](https://dblp.uni-trier.de/rec/journals/iacr/BellareH22.html) · [USENIX Sec '21 Len et al.](https://www.usenix.org/system/files/sec21-len.pdf) |
 | **Custom `Shamir GF(256)` recovery** | Bare `Shamir` without verification enables cheating (`Tompa-Woll 1988`), and `Feldman VSS` is quantum-broken. | **`Codex32` (`BIP-93`)** with salted hash commitments (`SHA3-256`). | [BIP-93 Codex32](https://bitcoin.org/bip/93/) |
 | **6 `OS` processes + `ratatui` TUI + `egui/wgpu` + `Wasmtime`** | `iOS` prohibits spawning child processes; `Android 17` restricts processes and caps `Binder` at **`1 MiB`**; `ratatui`, `egui`, and `GPUI` fail at `Arabic RTL/LTR` shaping; `wgpu` leaks plaintext into `VRAM` (`GPUHammer`/`LeftoverLocals`); and `Wasmtime` suffered 5 vulnerabilities in 2026 (`CVE-2026-147386`). | **`IsolationBackend`** (5 processes on desktop, `isolatedProcess + ASharedMemory` on Android, `wasmi v2.0.4` fault domain on `iOS`) + **`iced 0.14` (`tiny-skia` CPU-only; ban `iced_wgpu`, `comet`, and `AccessKit`)** + **`HarfRust`** + **`wasmi v2.0.4`** (audited twice, no `JIT`, disable `lazy compilation`, and fix `CVE-2025-66627`). | [iced](https://github.com/iced-rs/iced) · [HarfRust](https://github.com/harfbuzz/harfrust/blob/main/README.md) · [cosmic-text](https://github.com/pop-os/cosmic-text/releases) · [wasmi CVE-2025-66627](https://www.ox.security/ox-radar/cve/CVE-2025-66627/) · [wasmi#1880](https://github.com/wasmi-labs/wasmi/issues/1880) · [denise-winit](https://lib.rs/crates/denise-winit) |
 | **`_exit(0)` alone + `500 ms` + `GNU strip` + `RP2350`** | `_exit(0)` does not zero physical `DRAM`; `500 ms` writes `2.15–21.5 TiB/yr` to flash drives; `GNU strip` was proven vulnerable to a `Trusting Trust` attack (July 2026); and `RP2350` was broken via `EM glitch` (`WOOT '25`). | **Full memory zeroization → `munlock` → `_exit(0)`**; **adaptive `kzn-metronome`** (`1 s` desktop / `5 s` mobile); **`-C debuginfo=0`** instead of `strip`; and **`Precursor/Baochip + Xous`** as the cold hardware device replacing `RP2350`! | [GNU strip Trusting Trust (2026)](https://arxiv.org/html/2607.24888v1) · [RP2350 WOOT '25](https://www.usenix.org/system/files/woot25-muench.pdf) · [Xous / Precursor](https://github.com/betrusted-io/xous-core) · [mlock(2)](https://man7.org/linux/man-pages/man2/mlock.2.html) |
 
-*(Roundtable verification note: under strict verification discipline, unconfirmed aliases such as `CVE-2026-41990/5479` were excluded in favor of the confirmed official identifier **`GHSA-78pv-qq8x-94px`**, and the March 2027 `Google Chrome` restriction was clarified as applying specifically to `ECDSA P-256 CA` keys in `TLS` chains.)*
+*(Verification note, updated Dec 25, 2026: independent review confirmed that **`GHSA-78pv-qq8x-94px` IS `CVE-2026-41990` (`ANT-2026-GSPVGEYA`)** — a stack buffer overflow in `gpg/libgcrypt` `ML-DSA` signing (`cipher/dilithium.c:189`, `ctxlen > 255`). `CVE-2026-5479` remains excluded pending direct verification. The March 2027 `Google Chrome` restriction applies specifically to `ECDSA P-256 CA` keys in `TLS` chains.)*
 
 ---
 
@@ -49,8 +49,8 @@
 flowchart TB
     subgraph SplitTCB["Workspace Split (Supply-Chain Gate Against Slopsquatting and Trusting Trust)"]
         direction LR
-        TCB["khazen-tcb (<= 35 crates only)\nZero GUI / PDF / Wasm / Network\nIsolated build + -C debuginfo=0 + mrustc DDC"]
-        SHELL["khazen-shell (~400 crates)\niced tiny-skia + HarfRust + hayro + wasmi\nCommunicates exclusively via fixed SF-IPC frames"]
+        TCB["blindcell-tcb (<= 35 crates only)\nZero GUI / PDF / Wasm / Network\nIsolated build + -C debuginfo=0 + mrustc DDC"]
+        SHELL["blindcell-shell (~400 crates)\niced tiny-skia + HarfRust + hayro + wasmi\nCommunicates exclusively via fixed SF-IPC frames"]
     end
 
     subgraph Runtime["Isolated Runtime Flow (Eliminating the VIEW Bottleneck)"]
@@ -59,7 +59,7 @@ flowchart TB
         CA["kzn-custody-a\nFirst Split-Stream share\n(or local lock + de-trusted TPM)"]
         CB["kzn-custody-b\nIndependent second share:\nCSPRNG+Argon2id / FIDO2 PRF\nor external QR device (Split-Silicon)"]
         ORAM["kzn-oram-store\nPath ORAM Z=5 (N=1,024 / 159.92 MiB)\n+ Fixed A/B stash (R=179 / 2.80 MiB)\n+ T2 pool permuted via Melbourne Shuffle"]
-        CDR["kzn-cdr (File Sanitization Sandbox)\nhayro 0.9.0 (unsafe=OFF / fixed 128 MiB)\n+ wasmi v2.0.4 (no JIT/lazy)\nTerminates itself after every document"]
+        CDR["kzn-cdr (File Sanitization Sandbox)\nhayro (0.8.x/0.9.x, pinned in Spike 1) (unsafe=OFF / fixed 128 MiB)\n+ wasmi v2.0.4 (no JIT/lazy)\nTerminates itself after every document"]
     end
 
     UI <-->|"SF-IPC (CPU-only display tiles)"| GATE
@@ -86,7 +86,7 @@ flowchart TB
 | Component | Unified `v3` Specification | Exact Cost / Efficiency *(Design Estimate)* | Source |
 | :--- | :--- | :--- | :--- |
 | **Primary Library & Differential Oracle** | **`aws-lc-rs`** (primary, `CMVP #5298/#5314` for `ML-KEM` only) + **`mlkem-native v2.1.0` / `mldsa-native v2.0.0`**; **`OpenSSL 3.5.6+`** *externally only* in a differential test process on public inputs. **`libcrux` is banned.** | Zero legacy `C` (`OpenSSL`) linked inside the secret-handling space. | [CMVP / PQCA mlkem-native](https://github.com/pq-code-package/mlkem-native/releases) · [mldsa-native](https://github.com/pq-code-package/mldsa-native/releases) |
-| **Hybrid KEM Combiner** | **`X25519 + ML-KEM-1024`** per **`NIST SP 800-227`** with length-prefixed binding over `(SuiteID, ek_x, ct_x, ek_m, ct_m, ss_x, ss_m, ctx)` and **`ctx = b"KZN3-V1"`** (closes the `GHSA-78pv-qq8x-94px` class). | Explicit verification of `FIPS 203` parameters and key integrity. | [NIST SP 800-227](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-227.pdf) · [FIPS 203](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf) |
+| **Hybrid KEM Combiner** | **`X25519 + ML-KEM-1024`** per **`NIST SP 800-227`** with length-prefixed binding over `(SuiteID, ek_x, ct_x, ek_m, ct_m, ss_x, ss_m, ctx)` and fixed `7-byte` **`ctx = b"KZN3-V1"`** (enforces `FIPS 204` `<= 255 B` discipline; note `GHSA-78pv-qq8x-94px`/`CVE-2026-41990` itself is a `libgcrypt` `ML-DSA` stack overflow on `ctxlen > 255`, NOT a KEM-combiner bug). | Explicit verification of `FIPS 203` parameters and key integrity. | [NIST SP 800-227](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-227.pdf) · [FIPS 203](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf) · [ANT-2026-GSPVGEYA](https://red.anthropic.com/2026/cvd/findings/ANT-2026-GSPVGEYA) |
 | **`THREEC-Cell` (Threshold Envelope)** | **Mode A (`2-of-2`):** parallel keystream `AES-256-CTR ⊕ SHAKE256` — **the full key is never assembled in either `CA` or `CB`!** Includes blinded `h_1, h_2` inside a shared `CMT-4` commitment. **Mode B (`2-of-3`):** `Shamir-GF(2^256)` with a third independent input. Applied to **`T0 EpochEnvelope`** and **`QR` notes**. | `Mode A`: **`3,672 B`** (`22.41%`) — `1 KiB` `QR` message = **`4.59 KiB`**! `Mode B`: **`5,368 B`** (`6.24 KiB` over `QR`). | [Bellare & Hoang 2022](https://dblp.uni-trier.de/rec/journals/iacr/BellareH22.html) · [FIPS 204](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.204.pdf) |
 | **Inner `T1` Layer (High Efficiency)** | Symmetric encryption under an ephemeral **`K_oram`** key separate from `THREEC-Cell` + **`CTX` `CMT-4` + `HMAC-SHA3-256`** + `32 B` random seed + **authenticated `Merkle` tree inside `Path ORAM`**. *(Ban `BLAKE3` as a `MAC` due to lacking a `NIST/IETF` standard.)* | **`128 B` overhead only** = **`99.22%` net capacity (`16,256 B` of `16,384 B`)**! | [NIST SP 800-38D r1 / CMT](https://csrc.nist.gov/pubs/sp/800/38/d/r1/2prd) · [BLAKE3 Spec](https://raw.githubusercontent.com/BLAKE3-team/BLAKE3-specs/master/blake3.pdf) |
 | **Failure Blinding (`Anti-Oracle`)** | When any share fails in `Custody A/B`: return `P_i' = PRF(rnd_i)` with identical length and timing (removing all `ok_1/ok_2` flags). | Closes `Partitioning Oracles` and verification oracles. | [USENIX Sec '21 Len et al.](https://www.usenix.org/system/files/sec21-len.pdf) |
@@ -110,7 +110,7 @@ flowchart TB
 
 1. **Stage 0 — Streaming Gate (before any parser):** maximum size cap, rejection of non-recursive zip bombs (`Fifield Zip Bombs` per [bamsoftware](https://www.bamsoftware.com/hacks/zipbomb/)), blocking `XXE` and external `SVG`, and bounded streaming memory.
 2. **`PDF` Handling (history's #1 threat vector):**
-   - Parse and rasterize using **`hayro 0.9.0`** (pure `Rust`, **`unsafe=OFF`**!) inside **`kzn-cdr`** after **pre-allocating a fixed `128 MiB` arena *before* enabling `SECCOMP_SET_MODE_STRICT`** (since `brk/mmap` triggers `SIGKILL`!).
+   - Parse and rasterize using **`hayro (0.8.x/0.9.x, pinned in Spike 1)`** (pure `Rust`, **`unsafe=OFF`**!) inside **`kzn-cdr`** after **pre-allocating a fixed `128 MiB` arena *before* enabling `SECCOMP_SET_MODE_STRICT`** (since `brk/mmap` triggers `SIGKILL`!).
    - **Fast `Worker A2` (`<20 ms` target)** structurally validates page count and object-tree integrity on import (avoiding slow double-rendering of 100-page documents!).
    - **On-demand rendering (`Lazy ±1 page`)** into raw **`RGBA8`** bitmaps only — JavaScript and embedded fonts are stripped (closing the **`FORCEDENTRY` / `FreeType CVE-2025-27363` / `lcms2` / `Evince /GoToR`** class!) with an **explicit visual warning** whenever blend/transparency operations are skipped (`PDF Shadow Attacks` such as `CVE-2025-55311`!).
    - On export only: optional re-wrapping via **`krilla`** into a flattened `PDF/A-2` constructed from raw images.
@@ -125,7 +125,7 @@ flowchart TB
      - **`strict` profile (display & storage):** preserves `ZWNJ`/`ZWJ` required for Arabic/Persian joining and balanced `LRI/PDI` (`U+2066..U+2069`) isolates for embedded code/numbers inside Arabic prose (**UAX #9**, [TR9-51](https://www.unicode.org/reports/tr9/tr9-51.html)) with combining-mark limits (`≤ 2` diacritics per base character), while **stripping/exposing all six smuggling vectors**, including `ASCII Smuggling` (`U+E0000–U+E007F`), **`Variation Selectors` (`U+FE00–U+FE0F`, `U+E0100–U+E01EF`)**, and **`Trojan Source` (`CVE-2021-42574`)** spoofing!
      - **`llm-input` / `clipboard-export` profile:** strips all invisible formatting marks and removes unbalanced `LRI/PDI` before any text leaves for the external clipboard ([GlyphGuard](https://socket.dev/actions/package/nicpwns/glyphguard) · [dawid.dev](https://dawid.dev/sec/unicode/)).
 5. **Safe Extensibility (`WIT` Content Plugins):**
-   - The `khazen:content@0.1.0` interface runs inside **`wasmi v2.0.4`** (pure interpreter, no `JIT`, `lazy compilation` disabled per [`wasmi#1880`](https://github.com/wasmi-labs/wasmi/issues/1880), pinned `≥ 1.0.1 / 2.0.4` to fix [`CVE-2025-66627`](https://www.ox.security/ox-radar/cve/CVE-2025-66627/)) under strict fuel and memory caps: supports notes, tasks/`Kanban`, tables, `PDF`, knowledge graphs, and future formats (`World`/maps/diagrams) **with zero capability for keys, network, or filesystem access**.
+   - The `blindcell:content@0.1.0` interface runs inside **`wasmi v2.0.4`** (pure interpreter, no `JIT`, `lazy compilation` disabled per [`wasmi#1880`](https://github.com/wasmi-labs/wasmi/issues/1880), pinned `≥ 1.0.1 / 2.0.4` to fix [`CVE-2025-66627`](https://www.ox.security/ox-radar/cve/CVE-2025-66627/)) under strict fuel and memory caps: supports notes, tasks/`Kanban`, tables, `PDF`, knowledge graphs, and future formats (`World`/maps/diagrams) **with zero capability for keys, network, or filesystem access**.
 
 ---
 
@@ -146,8 +146,8 @@ flowchart TB
 ## 7. Project Layout (`11` Lean Crates) and Realistic `MVP` Performance Budget
 
 ```text
-khazen/
-├── tcb/  (khazen-tcb — <= 35 crates, zero GUI/PDF/Wasm/Net, DDC with mrustc!)
+blindcell/
+├── tcb/  (blindcell-tcb — <= 35 crates, zero GUI/PDF/Wasm/Net, DDC with mrustc!)
 │   ├── kzn-crypto/          # SP 800-227 + THREEC-Cell + CTX CMT-4 + Dual-Gate + HedgeGuard-CRF
 │   ├── kzn-ipc/             # Fixed SF-IPC frames (512B / 16,480B) verified with Kani & Miri
 │   ├── kzn-recovery/        # Codex32 (BIP-93) + salted SHA3-256 commitments + adaptive Argon2id
@@ -156,12 +156,12 @@ khazen/
 │   ├── kzn-gate/            # Two-phase Anti-Rollback gate + SLH-DSA checkpointing
 │   ├── kzn-custody-a/       # Custody worker A
 │   └── kzn-custody-b/       # Custody worker B (supports FIDO2 / external QR)
-├── shell/ (khazen-shell — completely isolated behind SF-IPC!)
-│   ├── kzn-cdr/             # hayro 0.9.0 + krilla + wasmi v2.0.4 + BiDi-Cage sanitization pipeline
+├── shell/ (blindcell-shell — completely isolated behind SF-IPC!)
+│   ├── kzn-cdr/             # hayro (0.8.x/0.9.x, pinned in Spike 1) + krilla + wasmi v2.0.4 + BiDi-Cage sanitization pipeline
 │   ├── kzn-doc-core/        # pulldown-cmark + RaTeX + Tables + WIT content@0.1.0 + Tasks
 │   └── kzn-ui/              # iced 0.14 (tiny-skia CPU-only) + HarfRust + pinned bundled fonts
 └── security/
-    ├── deny.toml · vet.toml · CODEOWNERS (hardware-key lock on .cursorrules/AGENTS.md/build.rs!)
+    ├── deny.toml · vet.toml · CODEOWNERS (FIDO2-protected maintainer account + signed commits on PR Quarantine!)
     └── ci-gates/            # Gates G1–G6 below
 ```
 
@@ -185,10 +185,10 @@ khazen/
 
 ## 8. Six Automated CI Gates (`CI Gates G1–G6`) Against Modern & AI-Era Threats
 
-1. **`G1` — `khazen-tcb` Isolation (`≤ 35` crates):** CI fails if any `GUI`, `PDF`, `Wasm`, network, or unreviewed crate enters the `tcb/` workspace.
+1. **`G1` — `blindcell-tcb` Isolation (`≤ 35` crates):** CI fails if any `GUI`, `PDF`, `Wasm`, network, or unreviewed crate enters the `tcb/` workspace.
 2. **`G2` — Networkless Isolated Build Without `GNU strip`:** enforce **`-C debuginfo=0`** (`--disable-strip`) inside `bubblewrap`/`Nix` (closing [`arXiv:2607.24888v1`](https://arxiv.org/html/2607.24888v1), which affected `3,790/3,791` binaries!).
-3. **`G3` — Diverse Double-Compiling (`mrustc DDC`):** run on every major `khazen-tcb` release (quarterly) to detect potential `rustc/LLVM` backdoors ([`mrustc`](https://github.com/thepowersgang/mrustc/blob/master/README.md)).
-4. **`G4` — Agent-Instruction File Quarantine (`PR Quarantine`):** hardware-key-protected `CODEOWNERS` on `.cursorrules`, `AGENTS.md`, `CLAUDE.md`, `build.rs`, and `Cargo.lock`, plus `cargo vet` and `cargo deny` (blocking **`AML.CS0041`**, **`Slopsquatting`**, and [`cargo#5720`](https://github.com/rust-lang/cargo/issues/5720)).
+3. **`G3` — Diverse Double-Compiling (`mrustc DDC`):** run on every major `blindcell-tcb` release (quarterly) to detect potential `rustc/LLVM` backdoors ([`mrustc`](https://github.com/thepowersgang/mrustc/blob/master/README.md)).
+4. **`G4` — Agent-Instruction File Quarantine (`PR Quarantine`):** FIDO2-protected maintainer `CODEOWNERS` + signed commits/tags on `.cursorrules`, `AGENTS.md`, `CLAUDE.md`, `.mcp.json`, `build.rs`, and `Cargo.lock`, plus `cargo vet` and `cargo deny` (blocking **`AML.CS0041`**, **`Slopsquatting`**, and [`cargo#5720`](https://github.com/rust-lang/cargo/issues/5720)).
 5. **`G5` — Formal Verification & Differential Fuzzing:** `Kani` (with `FFI` stubbing) + `Miri` on `kzn-ipc` and `kzn-cell`, differential fuzzing against **`OpenSSL 3.5.6+`**, and an **`nm` symbol gate forbidding any `accesskit`, `wgpu`, or `comet` symbol** in the default build!
 6. **`G6` — Anytime-Valid Constant-Time Testing (`Anytime-Valid CT`):** reject reliance on naive `dudect` alone ([`arXiv:2609.33597v1`](https://arxiv.org/html/2609.33597v1)); combine `Assembly` inspection with `e-value` measurements on real hardware (to catch `DVFS` regressions such as `4-cycle` deltas on Zen 5/M2!).
 
@@ -196,9 +196,9 @@ khazen/
 
 ## 9. Realistic Roadmap (Signed Off by All Four Experts)
 
-- **Weeks 1–12 (`v0.1` — Desktop & `Live USB` Alpha):** complete `khazen-tcb` (`SP 800-227` + `THREEC-Cell` + `CTX CMT-4` + `Z=5 Path ORAM` + `A/B Stash` + `Codex32` + `kzn-metronome`) + **`KZN-DIODE-CDR` (`hayro 0.9.0` + `wasmi v2.0.4` + `BiDi-Cage`)** + **`iced 0.14 tiny-skia` + `HarfRust` (`Arabic RTL/LTR`, `Markdown`, `Tables`, `PDF`, `Tasks`)** + `G1–G6`.
-- **Weeks 13–16 (`v0.2` — Mobile, `Split-Silicon`, and Blind Sync):** `Android 10–17` (`isolatedProcess + ASharedMemory`), `iOS` (`wasmi` fault domain), `QR` bridge with a cold phone / `Precursor/Baochip + Xous`, fixed-rate `kzn-sync-blind` sync (`CRDT` with epoch rotation once `Loro` matures), and blinded `OTS` anchoring over `Tor`.
-- **Weeks 17–24 (`v1.0` — External Audit):** independent cryptographic audit, `OTP Expert Mode` (`Wegman-Carter` + `Burn-Before-Emit`), and publicly published deterministic builds.
+- **Milestone Phase A *(Est. ~12 effort-weeks)* — `v0.1` Desktop & `Live USB` Alpha:** complete `blindcell-tcb` (`SP 800-227` + `THREEC-Cell` + `CTX CMT-4` + `Z=5 Path ORAM` + `A/B Stash` + `Codex32` + `kzn-metronome`) + **`KZN-DIODE-CDR` (`hayro (0.8.x/0.9.x, pinned in Spike 1)` + `wasmi v2.0.4` + `BiDi-Cage`)** + **`iced 0.14 tiny-skia` + `HarfRust` (`Arabic RTL/LTR`, `Markdown`, `Tables`, `PDF`, `Tasks`)** + `G1–G6`.
+- **Milestone Phase B *(Est. +4–8 effort-weeks)* — `v0.2` Mobile, `Split-Silicon`, and Blind Sync:** `Android 10–17` (`isolatedProcess + ASharedMemory`), `iOS` (`wasmi` fault domain), `QR` bridge with a cold phone / `Precursor/Baochip + Xous`, fixed-rate `kzn-sync-blind` sync (`CRDT` with epoch rotation once `Loro` matures), and blinded `OTS` anchoring over `Tor`.
+- **Milestone Phase C *(Effort-based, audit-gated)* — `v1.0` External Audit:** independent cryptographic audit, `OTP Expert Mode` (`Wegman-Carter` + `Burn-Before-Emit`), and publicly published deterministic builds.
 - **Post-`v1.0`:** integrate `FIPS 207 (HQC)` once finalized, threshold `ML-DSA` once mature, and `rORAM / BULKOR` for `T2`.
 
 ---
@@ -215,6 +215,6 @@ khazen/
 > [!IMPORTANT]
 > Following unanimous four-expert sign-off on `v3`, confirm only these four items (after clearing [`GO-NO-GO-SPIKE.md`](../../community/GO-NO-GO-SPIKE.md)):
 > 1. **`v3` architecture & crypto stack:** approve `aws-lc-rs` + `mlkem-native/mldsa-native`, keeping `libcrux` banned and `HQC-256` deferred until final `FIPS 207`?
-> 2. **UI & document stack:** approve **`iced 0.14 tiny-skia` (CPU-only) + `HarfRust` (`Arabic RTL/LTR`) + `hayro 0.9.0` + `wasmi v2.0.4`** (with zero `WebView`/`wgpu`/`TUI`)?
+> 2. **UI & document stack:** approve **`iced 0.14 tiny-skia` (CPU-only) + `HarfRust` (`Arabic RTL/LTR`) + `hayro (0.8.x/0.9.x, pinned in Spike 1)` + `wasmi v2.0.4`** (with zero `WebView`/`wgpu`/`TUI`)?
 > 3. **Default user modes:** start with **`Single-Host Hardened`** as default (with optional `Split-Silicon` for high-risk workflows and power users), and **`Daily Balanced`** as the battery-friendly default (with one-click `High-Silence Metronome`)?
-> 4. **Name & licensing:** adopt **BlindCell** *(original working codename: `Khazen`)* under `MIT OR Apache-2.0` for `khazen-tcb` and `AGPL-3.0-only` for `khazen-shell`?
+> 4. **Name & licensing *(resolved Dec 25, 2026)*:** **BlindCell** *(original working codename: `Khazen`)* is now published under the **[`MIT License`](../../LICENSE)** (with independent-minds / sponsorship-firewall governance in [`GOVERNANCE.md`](../../GOVERNANCE.md)).
