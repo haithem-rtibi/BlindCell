@@ -1,5 +1,7 @@
 # BlindCell
 
+**[English](README.md)** · **[العربية](README.ar.md)** · **[中文](README.ch.md)** *(English files are the canonical source of truth)*
+
 > [!CAUTION]
 > **STATUS: PRE-CODE RESEARCH BLUEPRINT — NOT IMPLEMENTED, NOT BENCHMARKED, NOT AUDITED.**  
 > BlindCell currently contains **architecture specifications, primary-source research, and adversarial red-team transcripts only**. There is **no runnable binary yet**. **Do NOT store real secrets based on this repository.**  
